@@ -14,28 +14,44 @@
 
 <script>
   const REAL_TARGET_URL = "https://icpv.thanhuytphcm.vn/diem-danh/hien-thi/8f6df6c0-f7e0-4b45-9449-9b30f8ae59c4";
-  const MAX_AGE_MS = 45000;
+  const TIME_API_URL = "https://script.google.com/macros/s/AKfycbwP86YcHvfv1A7VoP1EDpU8QzMxz2y1UrlMEtjQBN7frFYoLQCaUcmsBhZF6gN3TLG8/exec";
+  const MAX_AGE_MS = 10000;
   const SECRET_SALT = "1234zzqd5";
 
   function makeSig(ts) {
     return btoa(`${ts}:${SECRET_SALT}`).slice(0, 10);
   }
 
-  const params = new URLSearchParams(window.location.search);
-  const ts = Number(params.get("ts"));
-  const sig = params.get("sig");
-  const msgEl = document.getElementById("msg");
-
-  if (!Number.isFinite(ts) || ts <= 0 || !sig || sig !== makeSig(ts)) {
-    msgEl.innerHTML = '<span class="error">Mã QR không hợp lệ!</span>';
-  } else {
-    const age = Date.now() - ts;
-    if (age > MAX_AGE_MS || age < -5000) {
-      msgEl.innerHTML = '<span class="error">Mã QR đã hết hạn!</span><br><br>Vui lòng quay lại màn hình và quét mã mới.';
-    } else {
-      window.location.replace(REAL_TARGET_URL);
-    }
+  async function getServerNow() {
+    const res = await fetch(`${TIME_API_URL}?t=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json();
+    return Number(data.now);
   }
+
+  (async () => {
+    const params = new URLSearchParams(window.location.search);
+    const ts = Number(params.get("ts"));
+    const sig = params.get("sig");
+    const msgEl = document.getElementById("msg");
+
+    if (!Number.isFinite(ts) || ts <= 0 || !sig || sig !== makeSig(ts)) {
+      msgEl.innerHTML = '<span class="error">Mã QR không hợp lệ!</span>';
+      return;
+    }
+
+    try {
+      const serverNow = await getServerNow();
+      const age = serverNow - ts;
+
+      if (age > MAX_AGE_MS || age < -5000) {
+        msgEl.innerHTML = '<span class="error">Mã QR đã hết hạn!</span><br><br>Vui lòng quay lại màn hình và quét mã mới.';
+      } else {
+        window.location.replace(REAL_TARGET_URL);
+      }
+    } catch (e) {
+      msgEl.innerHTML = '<span class="error">Không thể đồng bộ giờ máy chủ!</span>';
+    }
+  })();
 </script>
 </body>
 </html>
