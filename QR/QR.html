@@ -16,42 +16,25 @@
 
 <script>
   const checkPageUrl = "https://kien-no.github.io/Diem_danh/QR/check.html";
-  const TIME_API_URL = "https://script.google.com/macros/s/AKfycbwP86YcHvfv1A7VoP1EDpU8QzMxz2y1UrlMEtjQBN7frFYoLQCaUcmsBhZF6gN3TLG8/exec";
-  const SECRET_SALT = "1234zzqd5";
+  const WORKER_URL = "https://diem-danh-time.<ten-subdomain>.workers.dev";
   const qr = new QRCode(document.getElementById("qrcode"), { width: 260, height: 260 });
 
-  let serverOffset = 0;
-
-  function makeSig(ts) {
-    return btoa(`${ts}:${SECRET_SALT}`).slice(0, 10);
-  }
-
-  async function syncServerTime() {
+  async function generateQR() {
     try {
-      const res = await fetch(`${TIME_API_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${WORKER_URL}/sign?t=${Date.now()}`, { cache: "no-store" });
       const data = await res.json();
-      if (typeof data.now === "number") {
-        serverOffset = data.now - Date.now();
-      }
+      if (!data.ts || !data.sig) return;
+
+      const target = `${checkPageUrl}?ts=${data.ts}&sig=${encodeURIComponent(data.sig)}`;
+      qr.clear();
+      qr.makeCode(target);
     } catch (e) {
-      // Nếu rớt mạng tạm thời vẫn giữ offset cũ
+      // Bỏ qua nếu rớt mạng tạm thời, chu kỳ sau sẽ thử lại
     }
   }
 
-  function generateQR() {
-    const serverNow = Date.now() + serverOffset;
-    const sig = makeSig(serverNow);
-    const target = `${checkPageUrl}?ts=${serverNow}&sig=${sig}`;
-    qr.clear();
-    qr.makeCode(target);
-  }
-
-  (async () => {
-    await syncServerTime();
-    generateQR();
-    setInterval(syncServerTime, 60000);
-    setInterval(generateQR, 5000);
-  })();
+  generateQR();
+  setInterval(generateQR, 5000);
 </script>
 </body>
 </html>
