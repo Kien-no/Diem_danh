@@ -14,30 +14,25 @@
   <div id="qrcode"></div>
   <div id="timer">Mã tự đổi sau 5 giây...</div>
 
-  <script>
-    const checkPageUrl = "https://kien-no.github.io/Diem_danh/QR/check.html";
-    const qr = new QRCode(document.getElementById("qrcode"), { width: 260, height: 260 });
-    const secretSalt = "1234zzqd5";
+ <script>
+  const checkPageUrl = "https://kien-no.github.io/Diem_danh/QR/check.html";
+  const SECRET_SALT = "1234zzqd5";
+  const qr = new QRCode(document.getElementById("qrcode"), { width: 260, height: 260 });
 
-    function simpleHash(str) {
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
-      }
-      return hash.toString(36).slice(0, 10);
-    }
+  function makeSig(ts) {
+    return btoa(`${ts}:${SECRET_SALT}`).slice(0, 10);
+  }
 
-    function generateQR() {
-      const now = Date.now();
-      const sig = simpleHash(`${now}:${secretSalt}`);
-      const target = `${checkPageUrl}?ts=${now}&sig=${sig}`;
+  function generateQR() {
+    const now = Date.now();
+    const sig = makeSig(now);
+    const target = `${checkPageUrl}?ts=${now}&sig=${sig}`;
+    qr.clear();
+    qr.makeCode(target);
+  }
 
-      qr.clear();
-      qr.makeCode(target);
-    }
-
-    generateQR();
-    setInterval(generateQR, 5000);
-  </script>
+  generateQR();
+  setInterval(generateQR, 5000);
+</script>
 </body>
 </html>
