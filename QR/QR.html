@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <title>HỘI NGHỊ VIÊN CHỨC, NGƯỜI LAO ĐỘNG NĂM 2027</title>
-  <script src="PHONG.png"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-    #qrcode { padding: 16px; border: 2px solid #ddd; border-radius: 12px; }
-    #timer { margin-top: 12px; font-weight: bold; color: #d93025; }
+    body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background-image: url("PHONG.png"); background-size: cover; background-position: center; }
+    #qrcode { padding: 16px; border: 2px solid #ddd; border-radius: 12px; background: #fff; }
+    #timer { margin-top: 12px; font-weight: bold; color: #d93025; background: rgba(255,255,255,0.85); padding: 4px 10px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -15,14 +15,21 @@
   <div id="timer">Mã tự đổi sau 5 giây...</div>
 
   <script>
-    // Đường dẫn tới file check.html của bạn (khi đưa lên web hãy đổi thành https://ten-mien/check.html)
-    const checkPageUrl = new URL("https://kien-no.github.io/Diem_danh/QR/check.html", window.location.href).href;
+    const checkPageUrl = "https://kien-no.github.io/Diem_danh/QR/check.html";
     const qr = new QRCode(document.getElementById("qrcode"), { width: 260, height: 260 });
+    const secretSalt = "1234zzqd5";
+
+    function simpleHash(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+      }
+      return hash.toString(36).slice(0, 10);
+    }
 
     function generateQR() {
       const now = Date.now();
-      // Tạo chữ ký đơn giản chống sửa tay tham số ts
-      const sig = btoa((now * 7 + 1234zzqd5).toString()).slice(0, 10);
+      const sig = simpleHash(`${now}:${secretSalt}`);
       const target = `${checkPageUrl}?ts=${now}&sig=${sig}`;
 
       qr.clear();
