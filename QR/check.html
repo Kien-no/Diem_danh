@@ -12,27 +12,31 @@
 <body>
   <p id="msg">Đang xác thực mã QR...</p>
 
-  <script>
-    const REAL_TARGET_URL = "https://icpv.thanhuytphcm.vn/diem-danh/hien-thi/8f6df6c0-f7e0-4b45-9449-9b30f8ae59c4";
-    const MAX_AGE_MS = 15000; // Nới lên 15s để tránh rớt mạng/lệch đồng hồ; muốn gắt thì đổi về 5000
-    const SECRET_SALT = "1234zzqd5";
+<script>
+  const REAL_TARGET_URL = "https://icpv.thanhuytphcm.vn/diem-danh/hien-thi/8f6df6c0-f7e0-4b45-9449-9b30f8ae59c4";
+  const MAX_AGE_MS = 15000;
+  const SECRET_SALT = "1234zzqd5";
 
-    const params = new URLSearchParams(window.location.search);
-    const ts = Number(params.get("ts"));
-    const sig = params.get("sig");
+  function makeSig(ts) {
+    return btoa(`${ts}:${SECRET_SALT}`).slice(0, 10);
+  }
 
-    const expectedSig = btoa(`${ts}:${SECRET_SALT}`).slice(0, 10);
-    const msgEl = document.getElementById("msg");
+  const params = new URLSearchParams(window.location.search);
+  const ts = Number(params.get("ts"));
+  const sig = params.get("sig");
+  const msgEl = document.getElementById("msg");
+
+  if (!Number.isFinite(ts) || ts <= 0 || !sig || sig !== makeSig(ts)) {
+    msgEl.innerHTML = '<span class="error">Mã QR không hợp lệ!</span>';
+  } else {
     const age = Date.now() - ts;
-
-    if (!Number.isFinite(ts) || ts <= 0 || !sig || sig !== expectedSig) {
-      msgEl.innerHTML = '<span class="error">Mã QR không hợp lệ!</span>';
-    } else if (age > MAX_AGE_MS || age < -5000) {
+    if (age > MAX_AGE_MS || age < -5000) {
       msgEl.innerHTML = '<span class="error">Mã QR đã hết hạn!</span><br><br>Vui lòng quay lại màn hình và quét mã mới.';
     } else {
       window.location.replace(REAL_TARGET_URL);
     }
-  </script>
+  }
+</script>
 </body>
 </html>
   </script>
