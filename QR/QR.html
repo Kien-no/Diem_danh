@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>HỘI NGHỊ VIÊN CHỨC, NGƯỜI LAO ĐỘNG NĂM 2027</title>
+  <script src=""></script> //Hình
+  <style>
+    body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    #qrcode { padding: 16px; border: 2px solid #ddd; border-radius: 12px; }
+    #timer { margin-top: 12px; font-weight: bold; color: #d93025; }
+  </style>
+</head>
+<body>
+  <div id="qrcode"></div>
+  <div id="timer">Mã tự đổi sau 5 giây...</div>
+
+  <script>
+    // Đường dẫn tới file check.html của bạn (khi đưa lên web hãy đổi thành https://ten-mien/check.html)
+    const checkPageUrl = new URL("check.html", window.location.href).href;
+    const qr = new QRCode(document.getElementById("qrcode"), { width: 260, height: 260 });
+
+    function generateQR() {
+      const now = Date.now();
+      // Tạo chữ ký đơn giản chống sửa tay tham số ts
+      const sig = btoa((now * 7 + 1234zzqd5).toString()).slice(0, 10);
+      const target = `${checkPageUrl}?ts=${now}&sig=${sig}`;
+
+      qr.clear();
+      qr.makeCode(target);
+    }
+
+    generateQR();
+    setInterval(generateQR, 5000);
+  </script>
+</body>
+</html>

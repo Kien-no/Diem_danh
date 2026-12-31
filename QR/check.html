@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đang kiểm tra mã...</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 40px 20px; }
+    .error { color: #d93025; font-size: 18px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <p id="msg">Đang xác thực mã QR...</p>
+
+  <script>
+    // DÁN LINK CỐ ĐỊNH CỦA BẠN VÀO ĐÂY
+    const REAL_TARGET_URL = "https://icpv.thanhuytphcm.vn/diem-danh/hien-thi/8f6df6c0-f7e0-4b45-9449-9b30f8ae59c4"; 
+    // Thời gian sống tối đa của mã (5000ms = 5 giây)
+    const MAX_AGE_MS = 5000; 
+
+    const params = new URLSearchParams(window.location.search);
+    const ts = Number(params.get("ts"));
+    const sig = params.get("sig");
+    const expectedSig = btoa((ts * 7 + 1234zzqd5).toString()).slice(0, 10);
+
+    const msgEl = document.getElementById("msg");
+    const age = Date.now() - ts;
+
+    if (!ts || sig !== expectedSig) {
+      msgEl.innerHTML = '<span class="error">Mã QR không hợp lệ!</span>';
+    } else if (age > MAX_AGE_MS || age < -5000) {
+      msgEl.innerHTML = '<span class="error">Mã QR đã hết hạn!</span><br><br>Vui lòng quay lại màn hình và quét mã mới.';
+    } else {
+      // Dùng replace để người dùng không bấm Back quay lại trang check được
+      window.location.replace(REAL_TARGET_URL);
+    }
+  </script>
+</body>
+</html>
